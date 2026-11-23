@@ -1,4 +1,4 @@
-﻿using chatbot.Api.BackgroundServices;
+﻿
 using chatbot.Core.Events.Conversations;
 using chatbot.Core.Events.Media;
 using chatbot.Core.Events.Messages;
@@ -157,6 +157,7 @@ namespace chatbot.Api.Extensions
             services.AddScoped<IEventHandler<VoiceNoteProcessedEvent>,VoiceNoteProcessedSignalRHandler>();
 
             services.AddScoped< IEventHandler<MediaProcessingFailedEvent>, MediaProcessingFailedSignalRHandler>();
+            services.AddScoped<IEventHandler<VoiceNoteProcessingFailedEvent>, VoiceNoteProcessingFailedSignalRHandler>();
 
             services.AddScoped<IEventHandler<MediaProcessingRequestedEvent>, MediaProcessingRequestedHandler>();
 
@@ -166,7 +167,7 @@ namespace chatbot.Api.Extensions
             // Background Processing
             // =========================================
 
-            services.AddHostedService<OutboxBackgroundService>();
+           // services.AddHostedService<OutboxBackgroundService>();
 
             return services;
         }

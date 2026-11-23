@@ -20,9 +20,9 @@ namespace chatbot.Ef.Services.Media
             _storageService = storageService;
         }
 
-        public async Task EnrichAsync( Message message, MessageDto dto, CancellationToken cancellationToken = default)
+        public Task Enrich(Message message, MessageDto dto, CancellationToken cancellationToken = default)
         {
-            for (var i = 0; i < message.Attachments.Count;i++)
+            for (var i = 0; i < message.Attachments.Count; i++)
             {
                 var attachment = message.Attachments
                         .OrderBy(x => x.Order)
@@ -33,40 +33,42 @@ namespace chatbot.Ef.Services.Media
                 var dtoAttachment = dto.attachments[i];
 
                 dtoAttachment.File.FileUrl =
-                    await _storageService.GetFileUrlAsync(file.Id,cancellationToken)
+                     _storageService.GetFileUrl(file.StorageKey, file.Provider)
                     ?? string.Empty;
 
-                if (file.ThumbnailFileId.HasValue)
+                if (file.ThumbnailFileId.HasValue && file.ThumbnailFile != null)
                 {
-                    dtoAttachment.File.ThumbnailUrl = await _storageService.GetFileUrlAsync(file.ThumbnailFileId.Value,cancellationToken);
+                    dtoAttachment.File.ThumbnailUrl = _storageService.GetFileUrl(file.ThumbnailFile.StorageKey, file.Provider);
                 }
             }
 
             if (message.VoiceNote != null &&
                 dto.VoiceNote != null)
             {
-                dto.VoiceNote.FileUrl =await _storageService
-                        .GetFileUrlAsync(message.VoiceNote.FileId,cancellationToken)
+                dto.VoiceNote.FileUrl = _storageService
+                        .GetFileUrl(message.VoiceNote.File.StorageKey, message.VoiceNote.File.Provider)
                     ?? string.Empty;
 
                 dto.VoiceNote.Waveform = DeserializeWaveform(message.VoiceNote.Waveform);
             }
+
+            return Task.CompletedTask;
         }
 
         private static List<double> DeserializeWaveform(string waveform)
         {
             if (string.IsNullOrWhiteSpace(waveform))
-                return new();
+                return [];
 
             try
             {
                 return JsonSerializer.Deserialize<List<double>>(
                            waveform)
-                       ?? new();
+                       ?? [];
             }
             catch (JsonException)
             {
-                return new();
+                return [];
             }
         }
     }

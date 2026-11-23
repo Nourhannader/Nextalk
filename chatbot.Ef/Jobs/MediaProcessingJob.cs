@@ -19,20 +19,20 @@ namespace chatbot.Ef.Jobs
 
         public async Task ProcessAttachmentAsync(Guid storedFileId)
         {
-            logger.LogInformation("Processing attachment {AttachmentId}", storedFileId);
+            logger.LogInformation("Starting attachment processing: {FileId}", storedFileId);
 
             await mediaService.ProcessAttachmentAsync(storedFileId);
 
-            logger.LogInformation("Attachment {AttachmentId} processed", storedFileId);
+            logger.LogInformation("Attachment processing finished: {FileId}", storedFileId);
         }
 
         public async Task ProcessVoiceNoteAsync(Guid voiceNoteId)
         {
-            logger.LogInformation("Processing voicNote {voiceNoteId}", voiceNoteId);
+            logger.LogInformation("Starting voice note processing: {VoiceNoteId}", voiceNoteId);
 
             await mediaService.ProcessVoiceNoteAsync(voiceNoteId);
 
-            logger.LogInformation("voicNote {voiceNoteId} processed", voiceNoteId);
+            logger.LogInformation("Voice note processing finished: {VoiceNoteId}", voiceNoteId);
         }
     }
 }

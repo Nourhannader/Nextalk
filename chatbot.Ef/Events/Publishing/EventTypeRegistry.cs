@@ -66,7 +66,9 @@ namespace chatbot.Ef.Events.Publishing
 
                 ["chat.voice.processed.v1"] = typeof(VoiceNoteProcessedEvent),
 
-                ["chat.media.processing-failed.v1"] = typeof(MediaProcessingFailedEvent)
+                ["chat.media.processing-failed.v1"] = typeof(MediaProcessingFailedEvent),
+
+                ["chat.voiceNote.processing-failed.v1"] = typeof(VoiceNoteProcessingFailedEvent)
             };
 
             _nameToType = registrations;

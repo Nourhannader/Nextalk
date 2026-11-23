@@ -13,8 +13,7 @@ namespace chatbot.Api.Extensions
             Services.AddHangfire(configuration =>
             {
                 configuration
-                    .SetDataCompatibilityLevel(
-                        CompatibilityLevel.Version_180)
+                    .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
                     .UseSimpleAssemblyNameTypeSerializer()
                     .UseRecommendedSerializerSettings()
                     .UseSqlServerStorage(Configuration.GetConnectionString("DefaultConnection"));

@@ -24,6 +24,8 @@ namespace chatbot.Core.Interfaces.Repositories
 
         Task<List<StoredFile>> GetPendingFilesAsync(int take );
 
+        Task<bool> TryStartProcessingAsync(Guid fileId, DateTime now);
+
         void Update(StoredFile file);
 
         void Delete(StoredFile file);

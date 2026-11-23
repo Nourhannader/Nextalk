@@ -30,7 +30,6 @@ namespace chatbot.Ef.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly IFileValidationService _validationService;
         private readonly IStorageService _storageService;
-        private readonly IMediaJobDispatcher _jobDispatcher;
         private readonly IMapper _mapper;
         private readonly IMediaDtoEnricher _dtoEnricher;
         private readonly ILogger<MediaMessageService> _logger;
@@ -41,7 +40,6 @@ namespace chatbot.Ef.Services
         IUnitOfWork unitOfWork,
         IFileValidationService validationService,
         IStorageService storageService,
-        IMediaJobDispatcher jobDispatcher,
         IMapper mapper,
         IMediaDtoEnricher dtoEnricher,
         OutboxMessageFactory outboxMessageFactory,
@@ -51,7 +49,6 @@ namespace chatbot.Ef.Services
             _unitOfWork = unitOfWork;
             _validationService = validationService;
             _storageService = storageService;
-            _jobDispatcher = jobDispatcher;
             _mapper = mapper;
             _dtoEnricher = dtoEnricher;
             _outboxMessageFactory = outboxMessageFactory;
@@ -199,7 +196,7 @@ namespace chatbot.Ef.Services
 
             var result = _mapper.Map<MessageDto>(message);
 
-            await _dtoEnricher.EnrichAsync(message, result, cancellationToken);
+            await _dtoEnricher.Enrich(message, result, cancellationToken);
 
 
             return result;

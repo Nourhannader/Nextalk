@@ -9,12 +9,11 @@ namespace chatbot.Core.DTOs
 {
     public class SendFileDto
     {
+        public Guid UserId { get; set; }
 
-        public string UserId { get; set; }
+        public Guid ConversationId { get; set; }
 
-        public string ConversationId { get; set; }
-
-        public string Caption { get; set; }
+        public string Caption { get; set; } = string.Empty; 
 
         public MessageType Type { get; set; }
 

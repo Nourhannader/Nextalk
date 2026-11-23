@@ -48,6 +48,11 @@ namespace chatbot.Ef.Services.Media
             if (file is null || file.IsDeleted || file.IsPhysicallyDeleted)
                 return;
 
+            var started = await _unitOfWork.StoredFiles.TryStartProcessingAsync(storedFileId, _timeProvider.GetUtcNow().UtcDateTime);
+
+            if (!started)
+                return;
+
             if (file.ProcessingStatus == FileProcessingStatus.Completed ||
                 file.ProcessingStatus == FileProcessingStatus.NotRequired)
             {
@@ -194,7 +199,15 @@ namespace chatbot.Ef.Services.Media
             }
             catch (Exception ex)
             {
-                await MarkAsFailedAsync(file, ex);
+                try
+                {
+                    await MarkVoiceNoteAsFailedAsync(voiceNote, file, ex);
+                }
+                catch (Exception saveException)
+                {
+                    _logger.LogError(saveException, "Failed to save voice processing failure for {VoiceNoteId}.",voiceNote.Id);
+                }
+
                 throw;
             }
         }
@@ -252,6 +265,24 @@ namespace chatbot.Ef.Services.Media
             }
         }
 
+        private async Task MarkVoiceNoteAsFailedAsync( VoiceNote voiceNote, StoredFile file, Exception exception)
+        {
+            file.ProcessingStatus = FileProcessingStatus.Failed;
+            file.ProcessingCompletedAt = null;
+            file.ProcessingError = TruncateError(exception.Message);
+
+            var failedEvent = new VoiceNoteProcessingFailedEvent(
+                voiceNote.Id,
+                voiceNote.MessageId,
+                voiceNote.Message.ConversationId,
+                file.ProcessingError,
+                _timeProvider.GetUtcNow().UtcDateTime);
+
+            await _unitOfWork.OutboxMessages.AddAsync(
+                _outboxMessageFactory.Create(failedEvent));
+
+            await _unitOfWork.SaveChangesAsync();
+        }
 
         private static string TruncateError(string error)
         {

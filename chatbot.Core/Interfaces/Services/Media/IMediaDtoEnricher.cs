@@ -10,6 +10,6 @@ namespace chatbot.Core.Interfaces.Services.Media
 {
     public interface IMediaDtoEnricher
     {
-        Task EnrichAsync(Message message, MessageDto dto, CancellationToken cancellationToken = default);
+        Task Enrich(Message message, MessageDto dto, CancellationToken cancellationToken = default);
     }
 }

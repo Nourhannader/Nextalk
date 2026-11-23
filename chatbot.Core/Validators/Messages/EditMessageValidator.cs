@@ -12,8 +12,6 @@ namespace chatbot.Core.Validators.Messages
     {
         public EditMessageValidator()
         {
-            RuleFor(x => x.MessageId)
-                .NotEmpty();
 
             RuleFor(x => x.Content)
                 .NotEmpty()

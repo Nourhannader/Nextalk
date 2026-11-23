@@ -18,17 +18,20 @@ using chatbot.Core.Events.Notifications;
 
 namespace chatbot.Ef.Services
 {
-    public class NotificationService(IUnitOfWork unitOfWork,INotificationDecisionService decisionService,ILogger logger,
+    public class NotificationService(IUnitOfWork unitOfWork,INotificationDecisionService decisionService,ILogger<NotificationService> logger,
         OutboxMessageFactory outboxMessageFactory,TimeProvider timeProvider) : INotificationService
     {
         public async Task<PagedResultDto<NotificationDto>> GetAsync(Guid userId, int pageNumber, int pageSize)
         {
-            pageNumber = pageNumber < 1 ? 1 : pageNumber;
+            if (userId == Guid.Empty)
+                throw new ArgumentException("UserId is required.");
+
+            pageNumber = Math.Max(1, pageNumber);
             pageSize = Math.Clamp(pageSize, 1, 100);
 
             var notifications = await unitOfWork.Notifications.GetUserNotificationsAsync(userId, pageNumber, pageSize);
 
-            var totalCount = await unitOfWork.Notifications.GetUnreadCountAsync(userId);
+            var totalCount = await unitOfWork.Notifications.GetTotalCountAsync(userId);
 
             return new PagedResultDto<NotificationDto>
             {
@@ -44,29 +47,46 @@ namespace chatbot.Ef.Services
                     ReadAt = n.ReadAt,
                     CreatedAt = n.CreatedAt
                 }).ToList(),
+                PageNumber = pageNumber,
+                PageSize = pageSize,
                 TotalCount = totalCount
             };
         }
 
         public async Task<int> GetUnreadCountAsync(Guid userId)
         {
-           return await unitOfWork.Notifications.GetUnreadCountAsync(userId);
+            if (userId == Guid.Empty)
+                throw new ArgumentException("UserId is required.");
+            return await unitOfWork.Notifications.GetUnreadCountAsync(userId);
         }
 
         public async Task MarkAllAsReadAsync(Guid userId)
         {
+            if (userId == Guid.Empty)
+                throw new ArgumentException("UserId is required.");
             await unitOfWork.Notifications.MarkAllAsReadAsync(userId);
             await unitOfWork.SaveChangesAsync();
         }
 
         public async Task MarkAsReadAsync(Guid userId, Guid notificationId)
         {
+            if (userId == Guid.Empty || notificationId == Guid.Empty)
+                throw new ArgumentException("Invalid user or notification ID.");
             await unitOfWork.Notifications.MarkAsReadAsync(userId, notificationId);
             await unitOfWork.SaveChangesAsync();
         }
 
         public async Task SendAsync(Guid userId, NotificationType type, string title, string body, NotificationOptions? options = null)
         {
+            if (userId == Guid.Empty)
+                throw new ArgumentException("UserId is required.");
+
+            if (string.IsNullOrWhiteSpace(title))
+                throw new ArgumentException("Notification title is required.");
+
+            if (string.IsNullOrWhiteSpace(body))
+                throw new ArgumentException("Notification body is required.");
+
             options ??= new NotificationOptions();
             var now = timeProvider.GetUtcNow().UtcDateTime;
 

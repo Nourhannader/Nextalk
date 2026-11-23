@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using chatbot.Core.DTOs;
+using chatbot.Core.DTOs.Messages;
 using FluentValidation;
 
 namespace chatbot.Ef.ValidatorService

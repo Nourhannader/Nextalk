@@ -5,6 +5,8 @@ using System.Text;
 using System.Threading.Tasks;
 using AutoMapper;
 using chatbot.Core.DTOs;
+using chatbot.Core.DTOs.Messages;
+using chatbot.Core.DTOs.Notifications;
 using chatbot.Core.Models;
 
 namespace chatbot.Core.Mapping

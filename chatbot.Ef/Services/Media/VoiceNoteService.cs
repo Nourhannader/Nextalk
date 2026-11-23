@@ -54,12 +54,11 @@ namespace chatbot.Ef.Services
         }
 
 
-        public async Task<MessageDto> SendAsync(SendVoiceNoteDto dto,Guid userId, CancellationToken cancellationToken = default)
+        public async Task<MessageDto> SendAsync(SendVoiceNoteDto dto, Guid userId, CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(dto);
             if (dto.ConversationId == Guid.Empty)
                 throw new ArgumentException("ConversationId is required.");
-
 
             var isMember = await _unitOfWork.ConversationMember.ExistsAsync(dto.ConversationId, userId);
 
@@ -121,7 +120,7 @@ namespace chatbot.Ef.Services
 
                 await _unitOfWork.Messages.AddAsync(message);
 
-                var createdEvent = new MessageCreatedEvent( message.Id, message.ConversationId, message.SenderId,
+                var createdEvent = new MessageCreatedEvent(message.Id, message.ConversationId, message.SenderId,
                     message.Content, message.MessageType,
                     message.ReplyToMessageId, message.SendAt);
 
@@ -144,11 +143,11 @@ namespace chatbot.Ef.Services
                 {
                     try
                     {
-                        await _storageService.DeleteAsync(uploadedFile,CancellationToken.None);
+                        await _storageService.DeleteAsync(uploadedFile, CancellationToken.None);
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogError(ex,"Failed to compensate voice file {FileId}.", uploadedFile.Id);
+                        _logger.LogError(ex, "Failed to compensate voice file {FileId}.", uploadedFile.Id);
                     }
                 }
 
@@ -157,7 +156,7 @@ namespace chatbot.Ef.Services
 
             var result = _mapper.Map<MessageDto>(message);
 
-            await _dtoEnricher.EnrichAsync( message,result,cancellationToken);
+            await _dtoEnricher.Enrich(message, result, cancellationToken); 
 
             return result;
         }

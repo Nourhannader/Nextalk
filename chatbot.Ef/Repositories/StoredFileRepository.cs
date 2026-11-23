@@ -80,5 +80,29 @@ namespace chatbot.Ef.Repositories
            .FirstOrDefaultAsync(x =>
                x.StorageKey == storageKey);
         }
+
+        public async Task<bool> TryStartProcessingAsync( Guid fileId, DateTime now)
+        {
+            var affectedRows = await context.StoredFiles
+                .Where(x =>
+                    x.Id == fileId &&
+                    (x.ProcessingStatus == FileProcessingStatus.Pending ||
+                     x.ProcessingStatus == FileProcessingStatus.Failed))
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(
+                        x => x.ProcessingStatus,
+                        FileProcessingStatus.Processing)
+                    .SetProperty(
+                        x => x.ProcessingStartedAt,
+                        now)
+                    .SetProperty(
+                        x => x.ProcessingCompletedAt,
+                        (DateTime?)null)
+                    .SetProperty(
+                        x => x.ProcessingError,
+                        (string?)null));
+
+            return affectedRows == 1;
+        }
     }
 }

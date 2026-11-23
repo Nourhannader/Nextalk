@@ -21,9 +21,9 @@ using Microsoft.AspNetCore.Http;
 
 namespace chatbot.Ef.Services
 {
-    public class MessageService(IUnitOfWork unitOfWork,IStorageService storage,IMessageStatusService messageStatusService,
+    public class MessageService(IUnitOfWork unitOfWork,IMessageStatusService messageStatusService,
         IAuthorizationService authorizationService,ICurrentUser currentUser,OutboxMessageFactory outboxMessageFactory
-        ,IFileValidationService validator,IMapper mapper) : IMessageService
+        ,IMapper mapper) : IMessageService
     {
         public async Task<DeleteMessageResultDto> DeleteForEveryoneAsync(Guid messageId, Guid userId)
         {

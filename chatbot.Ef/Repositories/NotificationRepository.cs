@@ -115,5 +115,12 @@ namespace chatbot.Ef.Repositories
              x.CreatedAt < cutoffDate)
             .ExecuteDeleteAsync();
         }
+
+        public async Task<int> GetTotalCountAsync(Guid userId)
+        {
+            return await  context.Notifications
+                .AsNoTracking()
+               .CountAsync(n => n.UserId == userId);
+        }
     }
 }

@@ -18,10 +18,10 @@ namespace chatbot.Core.Mapping
                 .ForMember(d => d.MembersCount, opt => opt.MapFrom(s => s.Members.Count(m => m.LeftAt == null && m.IsBanned)));
             CreateMap<ConversationMember, ConversationMemberDetailsDto>()
                 .ForMember(d => d.UserName, opt => opt.MapFrom(s => s.User.UserName))
-                .ForMember(d => d.ProfileImageUrl, opt => opt.MapFrom(s => s.User.ProfileImage != null ? s.User.ProfileImage.Path : null));
+                .ForMember(d => d.ProfileImageUrl, opt => opt.MapFrom(s => s.User.ProfileImage != null ? s.User.ProfileImage.FileUrl : null));
             CreateMap<ConversationMember, ConversationMemberDto>()
                 .ForMember(d => d.UserName, opt => opt.MapFrom(s => s.User.UserName))
-                .ForMember(d => d.ProfileImageUrl, opt => opt.MapFrom(s => s.User.ProfileImage != null ? s.User.ProfileImage.Path : null));
+                .ForMember(d => d.ProfileImageUrl, opt => opt.MapFrom(s => s.User.ProfileImage != null ? s.User.ProfileImage.FileUrl : null));
 
 
             CreateMap<ConversationUserSettings, ConversationSettingsDto>();
@@ -33,10 +33,10 @@ namespace chatbot.Core.Mapping
              .ForMember(
                 d => d.FileName,
                 o => o.MapFrom(s =>
-                s.OriginalName))
+                s.OriginalFileName))
              .ForMember(
                 d => d.Url,
-                o => o.MapFrom(s => s.Path)); ;
+                o => o.MapFrom(s => s.FileUrl)); 
 
             CreateMap<CreateGroupDto, Conversation>()
                .ForMember(d => d.Id, opt => opt.Ignore())

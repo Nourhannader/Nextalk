@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using chatbot.Core.Interfaces.BackgroundJobs;
 using chatbot.Core.Interfaces.Services;
+using chatbot.Core.Interfaces.Services.CleanUp;
 using Hangfire;
 
 namespace chatbot.Ef.Jobs

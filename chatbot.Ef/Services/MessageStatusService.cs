@@ -12,10 +12,6 @@ using chatbot.Core.Interfaces.Services;
 using chatbot.Core.Interfaces.UnitOFWork;
 using chatbot.Core.Models;
 using chatbot.Ef.Outbox;
-using chatbot.Ef.UnitOfWork;
-using MimeKit;
-using static chatbot.Core.Interfaces.Services.IChatRealtimeService;
-using IChatRealtimeService = chatbot.Core.Interfaces.Services.IChatRealtimeService.IChatRealtimeService;
 
 namespace chatbot.Ef.Services
 {

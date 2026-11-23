@@ -22,7 +22,7 @@ namespace chatbot.Ef.Events.Handlers.Messages
                 ReadAt = @event.ReadAt
             };
 
-            await realtimeService.MessagesReadAsync(@event.ConversationId, dto);
+            await realtimeService.SendToConversationAsync(@event.ConversationId,"MessageRead" ,dto);
         }
     }
 }
