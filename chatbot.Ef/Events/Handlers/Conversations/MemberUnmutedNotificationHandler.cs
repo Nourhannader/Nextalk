@@ -7,6 +7,7 @@ using chatbot.Core.Enums;
 using chatbot.Core.Events.Conversations;
 using chatbot.Core.Interfaces.Events;
 using chatbot.Core.Interfaces.Services;
+using chatbot.Core.Models;
 
 namespace chatbot.Ef.Events.Handlers.Conversations
 {
@@ -19,8 +20,11 @@ namespace chatbot.Ef.Events.Handlers.Conversations
                 NotificationType.MemberUnmuted,
                 "Mute removed",
                 "Your group mute has been removed.",
-                @event.ConversationId,
-                cancellationToken: cancellationToken);
+                @event.ConversationId, new NotificationOptions
+                {
+                    ConversationId = @event.ConversationId,
+                    MessageId = @event.MessageId
+                }));
         }
     }
 }

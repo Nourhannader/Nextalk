@@ -13,27 +13,32 @@ namespace chatbot.Ef.Configurations
     {
         public void Configure(EntityTypeBuilder<RefreshToken> builder)
         {
-            builder.Property(x => x.Token)
+            builder.Property(x => x.TokenHash)
+             .IsRequired()
+             .HasMaxLength(500);
+
+            builder.HasIndex(x => x.TokenHash)
+                .IsUnique();
+
+            builder.Property(x => x.CreatedAt)
+            .IsRequired();
+
+            builder.Property(x => x.ExpiresAt)
                 .IsRequired();
-            
+
             // Relationships
-            builder.HasOne(x => x.User)
-                .WithMany(x => x.RefreshTokens)
-                .HasForeignKey(x => x.UserId)
-                .OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(x => x.DeviceSession)
+            .WithMany(x => x.RefreshTokens)
+            .HasForeignKey(x => x.DeviceSessionId)
+            .OnDelete(DeleteBehavior.Cascade);
 
-            //properties
-            builder.Ignore(x => x.IsExpired);
-            builder.Ignore(x => x.IsActive);
             // Indexes
-            builder.HasIndex(x => x.Token)
-                   .IsUnique();
-
             builder.HasIndex(x => new
             {
-                x.Token,
-                x.UserId
-            }).IsUnique();
+                x.DeviceSessionId,
+                x.RevokedAt,
+                x.ExpiresAt
+            });
         }
     }
 }

@@ -76,10 +76,13 @@ namespace chatbot.Ef.Services
             await unitOfWork.SaveChangesAsync();
         }
 
-        public async Task SendAsync(Guid userId, NotificationType type, string title, string body, NotificationOptions? options = null)
+        public async Task SendAsync(Guid userId, NotificationType type, string title, string body,Guid conversationId ,NotificationOptions? options = null)
         {
             if (userId == Guid.Empty)
                 throw new ArgumentException("UserId is required.");
+
+            if (conversationId == Guid.Empty)
+                throw new ArgumentException("ConversationId is required.");
 
             if (string.IsNullOrWhiteSpace(title))
                 throw new ArgumentException("Notification title is required.");
@@ -129,7 +132,7 @@ namespace chatbot.Ef.Services
             if (sendRealtime || sendPush)
             {
                 var domainEvent = new NotificationCreatedEvent(notificationId, userId, type,
-                    title, body, options.ConversationId, options.MessageId,serializedData, now,sendRealtime, sendPush,options.SoundEnabled);
+                    title, body, conversationId, options.MessageId,serializedData, now,sendRealtime, sendPush,options.SoundEnabled);
 
                 var outboxMessage =outboxMessageFactory.Create(domainEvent);
 
@@ -138,8 +141,8 @@ namespace chatbot.Ef.Services
 
             await unitOfWork.SaveChangesAsync();
             logger.LogInformation(
-            "Notification {NotificationId} created for user {UserId}. Database: {SaveToDatabase}, Realtime: {SendRealtime}, Push: {SendPush}",
-            notificationId, userId,saveToDatabase, sendRealtime, sendPush);
+           "Notification processing requested. NotificationId: {NotificationId}, UserId: {UserId}, Database: {SaveToDatabase}, Realtime: {SendRealtime}, Push: {SendPush}",
+            notificationId,userId, saveToDatabase, sendRealtime, sendPush);
         }
     }
 }

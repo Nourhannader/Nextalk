@@ -27,7 +27,7 @@ namespace chatbot.Ef.Events.Handlers.Conversations
                 _ => throw new ArgumentOutOfRangeException()
             };
 
-            await notificationService.SendAsync(@event.UserId,type,title,body, @event.ConversationId, cancellationToken: cancellationToken);
+            await notificationService.SendAsync(@event.UserId,type,title,body, @event.ConversationId);
         }
     }
 }

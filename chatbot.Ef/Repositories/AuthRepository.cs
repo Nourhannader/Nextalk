@@ -58,56 +58,7 @@ namespace chatbot.Ef.Repositories
         {
             return await userManager.CheckPasswordAsync(user, password);
         }
-        //device session
-        public async Task<DeviceSession?> GetDeviceSessionAsync(Guid sessionId)
-        {
-            return await context.Sessions.FirstOrDefaultAsync(x => x.Id == sessionId);
-        }
+        
 
-        public async Task<DeviceSession?> GetDeviceSessionWithTokensAsync(Guid sessionId)
-        {
-            return await context.Sessions
-                .Include(x => x.RefreshTokens)
-                .FirstOrDefaultAsync(x => x.Id == sessionId);
-        }
-
-        public async Task<DeviceSession?> GetActiveDeviceSessionAsync(Guid userId, string deviceId)
-        {
-            return await context.Sessions
-                .FirstOrDefaultAsync(x => x.IsActive && x.UserId == userId && x.DeviceId == deviceId);
-        }
-
-        public async Task<List<DeviceSession>> GetActiveDeviceSessionsAsync(Guid userId)
-        {
-            return await context.Sessions
-                .Where(x => x.UserId == userId && x.IsActive)
-                .Include(x => x.RefreshTokens)
-                .ToListAsync();
-        }
-
-        //refresh token
-        public async Task<RefreshToken?> GetRefreshTokenAsync(string tokenHash)
-        {
-            return await context.RefreshTokens
-                .FirstOrDefaultAsync(x => x.TokenHash == tokenHash);
-        }
-
-        public async Task<List<RefreshToken>> GetActiveRefreshTokensBySessionIdAsync(Guid deviceSessionId)
-        {
-            return await context.RefreshTokens
-                .Where(x => x.DeviceSessionId == deviceSessionId &&
-                x.RevokedAt == null && x.ExpiresAt > DateTime.UtcNow
-                ).ToListAsync();
-        }
-        //insert
-        public async Task AddDeviceSessionAsync(DeviceSession session)
-        {
-            await context.Sessions.AddAsync(session);
-        }
-
-        public async Task AddRefreshTokenAsync(RefreshToken refreshToken)
-        {
-            await context.RefreshTokens.AddAsync(refreshToken);
-        }
     }
 }

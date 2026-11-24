@@ -12,7 +12,7 @@ namespace chatbot.Core.Interfaces.Services
 {
     public interface INotificationService
     {
-        Task SendAsync( Guid userId,NotificationType type,string title, string body,NotificationOptions? options = null);
+        Task SendAsync( Guid userId,NotificationType type,string title, string body,Guid conversationId,NotificationOptions? options = null);
 
         Task<PagedResultDto<NotificationDto>> GetAsync(Guid userId,int pageNumber,int pageSize);
 

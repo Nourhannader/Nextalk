@@ -1,0 +1,42 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using chatbot.Core.Models;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore;
+
+namespace chatbot.Ef.Configurations
+{
+    public class DeviceSessionConfiguration : IEntityTypeConfiguration<DeviceSession>
+    {
+        public void Configure(EntityTypeBuilder<DeviceSession> builder)
+        {
+
+            builder.Property(x => x.DeviceId)
+                .IsRequired()
+                .HasMaxLength(200);
+
+            builder.Property(x => x.DeviceName)
+                .IsRequired()
+                .HasMaxLength(200);
+
+            builder.HasOne(x => x.User)
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasMany(x => x.RefreshTokens)
+                .WithOne(x => x.DeviceSession)
+                .HasForeignKey(x => x.DeviceSessionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasIndex(x => new
+            {
+                x.UserId,
+                x.DeviceId
+            });
+        }
+    }
+}

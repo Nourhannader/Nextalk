@@ -16,7 +16,7 @@ namespace chatbot.Ef.Events.Handlers.Conversations
         {
             return notificationService.SendAsync( @event.UserId, NotificationType.MemberUnbanned,
                 "Ban removed","Your group ban has been removed. You can be added to the group again.",
-                @event.ConversationId,cancellationToken: cancellationToken);
+                @event.ConversationId);
         }
     }
 }

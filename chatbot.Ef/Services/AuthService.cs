@@ -41,31 +41,12 @@ namespace chatbot.Ef.Services
             this.storageService = storageService;
             this.fileValidation = fileValidation;
         }
-   
-        
-        private void RevokeDeviceSession(DeviceSession session, string? ipAddress)
-        {
-            var now = DateTime.Now;
-            session.RevokedAt = now;
-            foreach (var token in session.RefreshTokens)
-            {
-                token.RevokedByIp = ipAddress;
-                token.RevokedAt = now;
-            }
 
-        }
-
-        private async Task<AuthResponseDto>CreateAuthResponseAsync(ApplicationUser user,string deviceId,
-            string? deviceName,DeviceType deviceType,string? ipAddress)
+        private DeviceSession CreateDeviceSession(ApplicationUser user, string deviceId, string? deviceName,DeviceType deviceType, string? ipAddress)
         {
-            //generate accesstoken
-            var accessToken = await jwtService.GenerateAccessTokenAsync(user);
-            //generate refresh token
-            var refreshToken = jwtService.GenerateRefreshToken();
-            //hash refresh token
-            var refreshTokenHash = hashService.Hash(refreshToken);
-            //create device session
-            var deviceSession = new DeviceSession
+            var now = DateTime.UtcNow;
+
+            return new DeviceSession
             {
                 Id = Guid.NewGuid(),
 
@@ -73,57 +54,89 @@ namespace chatbot.Ef.Services
 
                 DeviceId = deviceId,
 
-                DeviceName =deviceName ?? "Unknown Device",
+                DeviceName = deviceName ?? "Unknown Device",
 
                 DeviceType = deviceType,
 
                 IpAddress = ipAddress,
 
-                CreatedAt =DateTime.UtcNow,
+                CreatedAt = now,
 
-                LastActivityAt =DateTime.UtcNow,
+                LastActivityAt = now,
 
-                ExpiresAt =DateTime.UtcNow.AddDays(jwt.RefreshTokenExpirationDays)
+                ExpiresAt = now.AddDays(jwt.RefreshTokenExpirationDays)
             };
-            //create refresh token
-            var refreshTokenEntity = new RefreshToken
+        }
+       
+        private async Task RevokeDeviceSessionAsync(DeviceSession session, string? ipAddress)
+        {
+            var now = DateTime.UtcNow;
+
+            session.RevokedAt = now;
+
+            await unitOfWork.RefreshTokens
+                .RevokeAllBySessionIdAsync( session.Id,now, ipAddress);
+
+        }
+
+        private RefreshTokenCreation CreateRefreshToken(Guid userId, Guid sessionId, string? ipAddress)
+        {
+            var now = DateTime.UtcNow;
+
+            var rawToken = jwtService.GenerateRefreshToken();
+
+            var entity = new RefreshToken
             {
                 Id = Guid.NewGuid(),
-
-                UserId = user.Id,
-
-                DeviceSessionId =deviceSession.Id,
-
-                TokenHash =refreshTokenHash,
-
-                CreatedAt =DateTime.UtcNow,
-
-                ExpiresAt =DateTime.UtcNow.AddDays(jwt.RefreshTokenExpirationDays),
-
-                CreatedByIp =ipAddress
+                UserId = userId,
+                DeviceSessionId = sessionId,
+                TokenHash = hashService.Hash(rawToken),
+                CreatedAt = now,
+                ExpiresAt = now.AddDays(
+                    jwt.RefreshTokenExpirationDays),
+                CreatedByIp = ipAddress
             };
-            //save
-           await unitOfWork.Auth.AddDeviceSessionAsync(deviceSession);
-           await unitOfWork.Auth.AddRefreshTokenAsync(refreshTokenEntity);
-           await unitOfWork.SaveChangesAsync();
+
+            return new RefreshTokenCreation(entity, rawToken);
+        }
+
+        private async Task<AuthResponseDto>CreateAuthResponseAsync(ApplicationUser user,string deviceId,string? deviceName,DeviceType deviceType,string? ipAddress)
+        {
+            var now = DateTime.UtcNow;
+            //generate accesstoken
+            var accessToken = await jwtService.GenerateAccessTokenAsync(user);
+            
+            //create device session
+
+            var session = CreateDeviceSession(user, deviceId, deviceName,deviceType,ipAddress);
+
+            //create refresh token
+            var refreshTokenCreation = CreateRefreshToken(user.Id,session.Id,ipAddress);
+           
+            await unitOfWork.Sessions.AddAsync(session);
+
+            await unitOfWork.RefreshTokens.AddAsync(refreshTokenCreation.Entity);
             //update user state
             user.IsOnline = true;
-            user.LastSeenAt = DateTime.UtcNow;
+            user.LastSeenAt = now;
             await unitOfWork.Auth.updateState(user);
+
+            await unitOfWork.SaveChangesAsync();
 
             return new AuthResponseDto
             {
                 AccessToken = accessToken,
 
-                RefreshToken = refreshToken,
+                RefreshToken = refreshTokenCreation.RawToken,
 
-                AccessTokenExpiresAt = DateTime.UtcNow.AddMinutes(jwt.AccessTokenExpirationMinutes),
+                AccessTokenExpiresAt = now.AddMinutes(jwt.AccessTokenExpirationMinutes),
 
-                RefreshTokenExpiresAt = refreshTokenEntity.ExpiresAt,
+                RefreshTokenExpiresAt =refreshTokenCreation.Entity.ExpiresAt,
 
-                DeviceSessionId = deviceSession.Id
+                DeviceSessionId = session.Id
             };
         }
+       
         //register
         public async Task<AuthResponseDto> RegisterAsync(RegisterDto dto, string? ipAddress)
         {
@@ -140,8 +153,7 @@ namespace chatbot.Ef.Services
                 UserName = dto.UserName,
                 Email = dto.Email,
                 PhoneNumber = dto.Phone,
-                IsOnline = true,
-                LastSeenAt = DateTime.UtcNow,
+                IsOnline = false,
                 ReadReceiptsEnabled = true,
                 LastSeenVisible = true,
                 IsTypingVisible = true
@@ -156,44 +168,39 @@ namespace chatbot.Ef.Services
                     );
                 throw new BadRequestException(errors);
             }
+            //upload profile image if provided
+            if (dto.ImageFile is { Length: > 0 })
+            {
+                var validatedFile =await fileValidation.ValidateImageAsync( dto.ImageFile);
 
-          
-            
-            try
-            { 
-                if (dto.ImageFile is not null && dto.ImageFile.Length > 0) 
+                var image = await storageService.UploadAsync(dto.ImageFile,validatedFile, FileCategory.UserProfileImage, user.Id, user.Id);
+
+                if (image == null || image.IsDeleted)
                 {
-                    var validatedFile = await fileValidation.ValidateImageAsync(dto.ImageFile);
-                    var image = await storageService.UploadAsync( dto.ImageFile,validatedFile,FileCategory.UserProfileImage, user.Id,user.Id); 
-                    
-                    if (!image.IsDeleted) 
-                    {
-                        throw new BadRequestException( "Failed to upload profile image.");
-                    }
-                    
-                    
-                    user.ProfileImageId = image.Id;
-                    
-                    await unitOfWork.Auth.updateState(user); 
-                } 
-                // 6. Add default role
-                var roleResult = await unitOfWork.Auth.AddToRoleAsync( user, SystemRole.User);
-                
-                if (!roleResult.Succeeded)
-                {
-                    var errors = string.Join(", ", roleResult.Errors.Select(x => x.Description));
-                    throw new BadRequestException(errors);
+                    throw new BadRequestException("Failed to upload profile image.");
                 }
-                return
-                    await CreateAuthResponseAsync( user, dto.DeviceId, dto.DeviceName, dto.DeviceType, ipAddress);
+
+                user.ProfileImageId = image.Id;
+
+                await unitOfWork.Auth.updateState(user);
             }
-            catch { 
-                
-                 throw; 
-            
+
+            //  Assign default role
+            var roleResult = await unitOfWork.Auth.AddToRoleAsync(user, SystemRole.User);
+
+            if (!roleResult.Succeeded)
+            {
+                var errors = string.Join(
+                    ", ",
+                    roleResult.Errors.Select(x => x.Description));
+
+                throw new BadRequestException(errors);
             }
-        }
-            
+
+            // Create authentication response
+            return await CreateAuthResponseAsync(user, dto.DeviceId, dto.DeviceName, dto.DeviceType, ipAddress);
+
+        } 
 
         //login
         public async Task<AuthResponseDto> LoginAsync(LoginDto dto,string? ipAddress)
@@ -225,112 +232,89 @@ namespace chatbot.Ef.Services
             var tokenHash = hashService.Hash(token);
 
             //find token
-            var oldToken = await unitOfWork.Auth.GetRefreshTokenAsync(tokenHash);
-
+            var oldToken = await unitOfWork.RefreshTokens.GetByHashWithSessionAsync(tokenHash);
 
             if (oldToken == null)
                 throw new UnauthorizedAccessException("Invalid refresh token");
+            var now = DateTime.UtcNow;
 
-            //get device session
-            var session = await unitOfWork.Auth.GetDeviceSessionWithTokensAsync(oldToken.DeviceSessionId);
-            if (session == null)
-            {
-                throw new UnauthorizedException("Device session not found.");
-            }
-
-            //detect token reuse
+            // Detect token reuse
             if (oldToken.IsRevoked)
             {
-                if (oldToken.IsRevoked)
+                if (!string.IsNullOrWhiteSpace(oldToken.ReplacedByTokenHash))
                 {
-                    if (!string.IsNullOrWhiteSpace(oldToken.ReplacedByTokenHash))
-                    {
-                        RevokeDeviceSession(session, ipAddress);
+                    var compromisedSession = oldToken.DeviceSession;
 
-                        await unitOfWork.SaveChangesAsync();
+                    await RevokeDeviceSessionAsync(compromisedSession,ipAddress);
 
-                        throw new RefreshTokenReuseException();
-                    }
+                    await unitOfWork.SaveChangesAsync();
 
-                    throw new UnauthorizedException("Refresh token has been revoked.");
+                    throw new RefreshTokenReuseException();
                 }
+
+                throw new UnauthorizedException("Refresh token has been revoked.");
             }
-            //check expiration
+
+            // Check expiration
             if (oldToken.IsExpired)
             {
                 throw new UnauthorizedException("Refresh token has expired.");
             }
-            //check  session
+
+            //  Check DeviceSession
+            var session = oldToken.DeviceSession;
+
             if (!session.IsActive)
-                throw new UnauthorizedException("Device session is no longer active.");
-
-           
-            if (session.ExpiresAt.HasValue &&
-                session.ExpiresAt <= DateTime.UtcNow)
             {
-
-                session.RevokedAt = DateTime.UtcNow;
-
-                await unitOfWork.SaveChangesAsync();
-
-                throw new UnauthorizedException("Device session has expired.");
+                throw new UnauthorizedException("Device session is no longer active.");
             }
-            //get user
-            var user = await unitOfWork.Auth.GetByIdAsync(oldToken.UserId);
-            if (user == null)
+
+            // Get user
+            var user = session.User;
+
+            if (user is null)
             {
                 throw new UnauthorizedException("User not found.");
             }
-            //generate new tokens
+
+            // Generate new Access Token
             var newAccessToken = await jwtService.GenerateAccessTokenAsync(user);
-            var newRefreshToken =  jwtService.GenerateRefreshToken();
-            var newRefreshTokenHash=hashService.Hash(newRefreshToken);
 
-            //revoke old token
-            oldToken.RevokedAt = DateTime.UtcNow;
+            // Generate new Refresh Token
+            var newTokenCreation = CreateRefreshToken(user.Id, session.Id, ipAddress);
+
+            // Revoke old token
+            oldToken.RevokedAt = now;
+
+            oldToken.UsedAt = now;
+
             oldToken.RevokedByIp = ipAddress;
-            oldToken.ReplacedByTokenHash = newRefreshTokenHash;
-            //create new token
-            var newTokenEntity = new RefreshToken
-            {
-                Id = Guid.NewGuid(),
 
-                UserId = user.Id,
+            oldToken.ReplacedByTokenHash = newTokenCreation.Entity.TokenHash;
 
-                DeviceSessionId =session.Id,
+            // Add new refresh token
+            await unitOfWork.RefreshTokens.AddAsync(newTokenCreation.Entity);
 
-                TokenHash =newRefreshTokenHash,
-
-                CreatedAt =DateTime.UtcNow,
-
-                ExpiresAt =DateTime.UtcNow.AddDays(jwt.RefreshTokenExpirationDays),
-
-                CreatedByIp =ipAddress
-            };
-
-            
             // Update session activity
-            session.LastActivityAt =DateTime.UtcNow;
-            session.ExpiresAt = newTokenEntity.ExpiresAt;
+            session.LastActivityAt = now;
 
+            session.ExpiresAt = newTokenCreation.Entity.ExpiresAt;
 
-            // Save new token
-            await unitOfWork.Auth.AddRefreshTokenAsync(newTokenEntity);
-
+            // Save changes
             await unitOfWork.SaveChangesAsync();
 
-
+            // Return new tokens
             return new AuthResponseDto
             {
                 AccessToken = newAccessToken,
 
-                RefreshToken = newRefreshToken,
+                RefreshToken = newTokenCreation.RawToken,
 
-                AccessTokenExpiresAt =DateTime.UtcNow.AddMinutes(jwt.AccessTokenExpirationMinutes),
+                AccessTokenExpiresAt = now.AddMinutes(jwt.AccessTokenExpirationMinutes),
 
-                RefreshTokenExpiresAt =newTokenEntity.ExpiresAt,
+                RefreshTokenExpiresAt = newTokenCreation.Entity.ExpiresAt,
 
-                DeviceSessionId =session.Id
+                DeviceSessionId = session.Id
             };
 
         }
@@ -340,28 +324,24 @@ namespace chatbot.Ef.Services
         {
             if (string.IsNullOrWhiteSpace(token))
             {
-                throw new BadRequestException(
-                    "Refresh token is required.");
+                throw new BadRequestException("Refresh token is required.");
             }
 
             //hashToken
             var tokenHash = hashService.Hash(token);
             //findToken
-            var refreshToken = await unitOfWork.Auth.GetRefreshTokenAsync(tokenHash);
+            var refreshToken = await unitOfWork.RefreshTokens.GetByHashWithSessionAsync(tokenHash);
 
-            if (refreshToken == null)
+            if (refreshToken is null)
             {
                 return;
             }
             //get session
-            var session
-                = await unitOfWork.Auth.GetDeviceSessionWithTokensAsync(refreshToken.DeviceSessionId);
-            if (session == null)
-            {
+            var session = refreshToken.DeviceSession;
+            if (session is null || !session.IsActive)
                 return;
-            }
-            //revoke session
-            RevokeDeviceSession(session, ipAddress);
+            // Revoke device and all its refresh tokens
+            await RevokeDeviceSessionAsync(session, ipAddress);
             //save
             await unitOfWork.SaveChangesAsync();
         }
@@ -369,10 +349,17 @@ namespace chatbot.Ef.Services
         //logout all devices
         public async Task LogoutAllAsync(Guid userId, string? ipAddress)
         {
-            var sessions = await unitOfWork.Auth.GetActiveDeviceSessionsAsync(userId);
-            foreach(var session in sessions)
+            if (userId == Guid.Empty)
             {
-                RevokeDeviceSession(session, ipAddress);
+                throw new ArgumentException("User ID is required.", nameof(userId));
+            }
+            // Get all active sessions
+            var sessions = await unitOfWork.Sessions.GetAllActiveSession(userId);
+
+            //  Revoke all sessions
+            foreach (var session in sessions)
+            {
+                await RevokeDeviceSessionAsync(session, ipAddress);
             }
             await unitOfWork.SaveChangesAsync();
         }

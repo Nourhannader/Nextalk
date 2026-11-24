@@ -25,24 +25,5 @@ namespace chatbot.Core.Interfaces.Repositories
 
         Task<bool> CheckPasswordAsync( ApplicationUser user,string password);
 
-        // Device Session
-
-        Task<DeviceSession?> GetDeviceSessionAsync(Guid sessionId);
-
-        Task<DeviceSession?> GetDeviceSessionWithTokensAsync( Guid sessionId);
-
-        Task<DeviceSession?> GetActiveDeviceSessionAsync(Guid userId,string deviceId);
-
-        Task<List<DeviceSession>>GetActiveDeviceSessionsAsync(Guid userId);
-
-
-        // Refresh Token
-        Task<RefreshToken?> GetRefreshTokenAsync(string tokenHash);
-
-        Task<List<RefreshToken>>GetActiveRefreshTokensBySessionIdAsync(Guid deviceSessionId);
-        //insert
-        Task AddDeviceSessionAsync(DeviceSession session);
-
-        Task AddRefreshTokenAsync(RefreshToken refreshToken);
     }
 }

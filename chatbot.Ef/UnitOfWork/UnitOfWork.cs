@@ -16,7 +16,9 @@ namespace chatbot.Ef.UnitOfWork
     public class UnitOfWork : IUnitOfWork
     {
         private readonly ApplicationDbContext context;
+
         private readonly UserManager<ApplicationUser> userManager;
+
         private IDbContextTransaction? transaction;
         public IMessageRepository Messages { get; private set; }
         public IConversationRepository Conversations { get; private set; }
@@ -58,6 +60,8 @@ namespace chatbot.Ef.UnitOfWork
 
         public IMessageVersionRepository MessageVersions { get; }
 
+        public IRefreshTokenRepository RefreshTokens { get; }
+
         public UnitOfWork(ApplicationDbContext _context, UserManager<ApplicationUser> _userManager)
         {
             this.context = _context;
@@ -87,6 +91,7 @@ namespace chatbot.Ef.UnitOfWork
             this.OutboxMessages = new OutboxRepository(context);
             this.ProcessedEvents = new ProcessedEventRepository(context);
             this.MessageVersions = new MessageVersionRepository(context);
+            this.RefreshTokens = new RefreshTokenRepository(context);
         }
 
         public void Dispose()

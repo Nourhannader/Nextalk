@@ -10,17 +10,18 @@ namespace chatbot.Core.Models
 
     public class RefreshToken : BaseEntity
     {
+
         public Guid UserId { get; set; }
 
-        public ApplicationUser User { get; set; }
-            = null!;
+        public ApplicationUser User { get; set; } = null!;
 
         public Guid DeviceSessionId { get; set; }
 
-        public DeviceSession DeviceSession { get; set; }
-            = null!;
+        public DeviceSession DeviceSession { get; set; } = null!;
 
-        public string TokenHash { get; set; }= string.Empty;
+        public string TokenHash { get; set; } = string.Empty;
+
+        public string? ReplacedByTokenHash { get; set; }
 
         public DateTime CreatedAt { get; set; }= DateTime.UtcNow;
 
@@ -28,19 +29,16 @@ namespace chatbot.Core.Models
 
         public DateTime? RevokedAt { get; set; }
 
-        public string? ReplacedByTokenHash { get; set; }
+        public DateTime? UsedAt { get; set; }
 
         public string? CreatedByIp { get; set; }
 
         public string? RevokedByIp { get; set; }
 
-        public bool IsExpired =>
-            DateTime.UtcNow >= ExpiresAt;
+        public bool IsRevoked => RevokedAt.HasValue;
 
-        public bool IsRevoked =>
-            RevokedAt.HasValue;
+        public bool IsExpired => ExpiresAt <= DateTime.UtcNow;
 
-        public bool IsActive =>
-            !IsRevoked && !IsExpired;
+        public bool IsActive => !IsRevoked && !IsExpired;
     }
 }

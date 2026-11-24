@@ -32,7 +32,7 @@ namespace chatbot.Core.Interfaces.UnitOFWork
         IConversationMemberRepository ConversationMember { get; }
         IGroupInviteRepository GroupInvite { get; }
         IGroupRepository Groups { get; }
-
+        IRefreshTokenRepository RefreshTokens { get; }
         IMessageAttachmentRepository MessageAttachments { get; }
         IMessageVersionRepository MessageVersions { get; }
         IOutboxRepository OutboxMessages { get; }

@@ -31,13 +31,7 @@ namespace chatbot.Core.Models
 
         public DateTime? RevokedAt { get; set; }
 
-        public bool IsActive
-        {
-            get
-            {
-                return RevokedAt == null && (ExpiresAt == null || ExpiresAt > DateTime.UtcNow);
-            }
-        }
+        public bool IsActive => RevokedAt == null &&  (ExpiresAt == null || ExpiresAt > DateTime.UtcNow);
 
         public ICollection<RefreshToken> RefreshTokens { get; set; }
             = new List<RefreshToken>();

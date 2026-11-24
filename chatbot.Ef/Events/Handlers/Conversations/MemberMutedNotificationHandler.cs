@@ -18,7 +18,7 @@ namespace chatbot.Ef.Events.Handlers.Conversations
                 @event.MutedUntil.HasValue
                     ? $"You have been muted until {@event.MutedUntil.Value:u}."
                     : "You have been muted by a group admin.",
-                @event.ConversationId, cancellationToken: cancellationToken);
+                @event.ConversationId);
         }
     }
 }

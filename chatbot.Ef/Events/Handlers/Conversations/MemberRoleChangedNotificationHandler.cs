@@ -27,7 +27,7 @@ namespace chatbot.Ef.Events.Handlers.Conversations
                 _ => (NotificationType.MemberDemoted, "Admin role removed", "Your group admin role has been removed.")
             };
 
-            await notificationService.SendAsync(@event.UserId, type,title,body,@event.ConversationId,cancellationToken: cancellationToken);
+            await notificationService.SendAsync(@event.UserId, type,title,body,@event.ConversationId);
         }
     }
 }
