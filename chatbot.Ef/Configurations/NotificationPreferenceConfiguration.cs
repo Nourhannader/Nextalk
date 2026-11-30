@@ -35,7 +35,7 @@ namespace chatbot.Ef.Configurations
              .WithOne()
              .HasForeignKey<NotificationPreferences>(
                  x => x.UserId)
-             .OnDelete(DeleteBehavior.Cascade);
+             .OnDelete(DeleteBehavior.NoAction);
 
             builder.HasIndex(x => x.UserId)
                 .IsUnique();

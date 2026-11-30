@@ -11,14 +11,14 @@ namespace chatbot.Ef.Events.Handlers.Conversations
 {
     public sealed class ConversationReadSignalRHandler(IChatRealtimeService realtimeService) : IEventHandler<ConversationReadEvent>
     {
-        public async Task HandleAsync(
-            ConversationReadEvent @event,
-            CancellationToken cancellationToken = default)
+        public async Task HandleAsync(ConversationReadEvent @event, CancellationToken cancellationToken = default)
         {
-            await realtimeService.ConversationReadAsync(
-                @event.ConversationId,
+            var payload = new
+            {
                 @event.UserId,
-                @event.ReadAt);
+                @event.ReadAt
+            };
+            await realtimeService.SendToConversationAsync( @event.ConversationId,"ConversationRead",payload);
         }
     }
 }

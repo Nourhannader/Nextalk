@@ -21,9 +21,9 @@ namespace chatbot.Ef.Configurations
                 .IsRequired();
 
             builder.HasOne(x => x.Message)
-                .WithMany(x => x.Version)
+                .WithMany()
                 .HasForeignKey(x => x.MessageId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
 
             builder.HasIndex(x => new
             {

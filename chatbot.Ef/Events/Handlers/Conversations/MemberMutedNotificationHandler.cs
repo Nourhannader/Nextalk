@@ -7,6 +7,7 @@ using chatbot.Core.Enums;
 using chatbot.Core.Events.Conversations;
 using chatbot.Core.Interfaces.Events;
 using chatbot.Core.Interfaces.Services;
+using chatbot.Core.Models;
 
 namespace chatbot.Ef.Events.Handlers.Conversations
 {
@@ -18,7 +19,10 @@ namespace chatbot.Ef.Events.Handlers.Conversations
                 @event.MutedUntil.HasValue
                     ? $"You have been muted until {@event.MutedUntil.Value:u}."
                     : "You have been muted by a group admin.",
-                @event.ConversationId);
+                new NotificationOptions
+                {
+                    ConversationId = @event.ConversationId
+                });
         }
     }
 }

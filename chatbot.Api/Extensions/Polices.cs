@@ -61,7 +61,7 @@ namespace chatbot.Api.Extensions
 
                             policy.AddRequirements(
                           new PermissionRequirement(
-                              ConversationPermissions.DeleteMessage));
+                              ConversationPermissions.DeleteOwnMessage));
                         });
 
                     options.AddPolicy(

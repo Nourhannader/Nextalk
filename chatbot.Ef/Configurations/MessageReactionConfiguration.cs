@@ -26,7 +26,7 @@ namespace chatbot.Ef.Configurations
             builder.HasOne(x => x.Message)
                 .WithMany(m => m.Reactions)
                 .HasForeignKey(x => x.MessageId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
 
 
             // Indexes

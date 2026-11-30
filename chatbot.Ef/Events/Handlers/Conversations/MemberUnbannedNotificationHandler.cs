@@ -7,6 +7,7 @@ using chatbot.Core.Enums;
 using chatbot.Core.Events.Conversations;
 using chatbot.Core.Interfaces.Events;
 using chatbot.Core.Interfaces.Services;
+using chatbot.Core.Models;
 
 namespace chatbot.Ef.Events.Handlers.Conversations
 {
@@ -16,7 +17,7 @@ namespace chatbot.Ef.Events.Handlers.Conversations
         {
             return notificationService.SendAsync( @event.UserId, NotificationType.MemberUnbanned,
                 "Ban removed","Your group ban has been removed. You can be added to the group again.",
-                @event.ConversationId);
+                new NotificationOptions { ConversationId = @event.ConversationId });
         }
     }
 }

@@ -59,7 +59,7 @@ namespace chatbot.Ef.Configurations
             builder.HasMany(x => x.Members)
                 .WithOne(x => x.Conversation)
                 .HasForeignKey(x => x.ConversationId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
 
 
             // Messages
@@ -75,7 +75,7 @@ namespace chatbot.Ef.Configurations
             builder.HasMany(x => x.UserSettings)
                 .WithOne(x => x.Conversation)
                 .HasForeignKey(x => x.ConversationId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
 
 
             // Soft delete

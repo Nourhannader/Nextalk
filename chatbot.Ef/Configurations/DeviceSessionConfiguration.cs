@@ -25,12 +25,12 @@ namespace chatbot.Ef.Configurations
             builder.HasOne(x => x.User)
                 .WithMany()
                 .HasForeignKey(x => x.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
 
             builder.HasMany(x => x.RefreshTokens)
                 .WithOne(x => x.DeviceSession)
                 .HasForeignKey(x => x.DeviceSessionId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
 
             builder.HasIndex(x => new
             {

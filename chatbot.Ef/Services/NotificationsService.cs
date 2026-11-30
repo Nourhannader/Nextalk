@@ -76,13 +76,11 @@ namespace chatbot.Ef.Services
             await unitOfWork.SaveChangesAsync();
         }
 
-        public async Task SendAsync(Guid userId, NotificationType type, string title, string body,Guid conversationId ,NotificationOptions? options = null)
+        public async Task SendAsync(Guid userId, NotificationType type, string title, string body ,NotificationOptions? options = null)
         {
             if (userId == Guid.Empty)
                 throw new ArgumentException("UserId is required.");
 
-            if (conversationId == Guid.Empty)
-                throw new ArgumentException("ConversationId is required.");
 
             if (string.IsNullOrWhiteSpace(title))
                 throw new ArgumentException("Notification title is required.");
@@ -132,7 +130,7 @@ namespace chatbot.Ef.Services
             if (sendRealtime || sendPush)
             {
                 var domainEvent = new NotificationCreatedEvent(notificationId, userId, type,
-                    title, body, conversationId, options.MessageId,serializedData, now,sendRealtime, sendPush,options.SoundEnabled);
+                    title, body, options.ConversationId, options.MessageId,serializedData, now,sendRealtime, sendPush,options.SoundEnabled);
 
                 var outboxMessage =outboxMessageFactory.Create(domainEvent);
 

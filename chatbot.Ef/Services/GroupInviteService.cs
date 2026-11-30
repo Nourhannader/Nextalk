@@ -24,7 +24,7 @@ using Microsoft.Extensions.Logging;
 
 namespace chatbot.Ef.Services
 {
-    public sealed class GroupInviteService(IUnitOfWork unitOfWork,CurrentUser currentUser,
+    public sealed class GroupInviteService(IUnitOfWork unitOfWork,ICurrentUser currentUser,
     IConversationAuthorizationService authorizationService,ILogger<GroupInviteService> logger,
     IMapper mapper,OutboxMessageFactory outboxMessageFactory,TimeProvider timeProvider) : IGroupInviteService
     {

@@ -24,7 +24,8 @@ namespace chatbot.Ef.Configurations
             //conversation table
             builder.HasMany(u => u.ConversationMembers)
                 .WithOne(u => u.User)
-                .HasForeignKey(u => u.UserId);
+                .HasForeignKey(u => u.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
             //message table
             builder.HasMany(u => u.MessagesSent)
                 .WithOne(u => u.Sender)
@@ -33,12 +34,14 @@ namespace chatbot.Ef.Configurations
             //device table
             builder.HasMany(u => u.Devices)
                 .WithOne(d => d.User)
-                .HasForeignKey(d => d.UserId);
+                .HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             //refresh token table
             builder.HasMany(u => u.RefreshTokens)
                 .WithOne(rt => rt.User)
-                .HasForeignKey(rt => rt.UserId);
+                .HasForeignKey(rt => rt.UserId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             builder.HasOne(x => x.ProfileImage)
               .WithMany()

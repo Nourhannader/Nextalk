@@ -20,11 +20,10 @@ namespace chatbot.Ef.Events.Handlers.Conversations
                 NotificationType.MemberUnmuted,
                 "Mute removed",
                 "Your group mute has been removed.",
-                @event.ConversationId, new NotificationOptions
+                new NotificationOptions
                 {
-                    ConversationId = @event.ConversationId,
-                    MessageId = @event.MessageId
-                }));
+                    ConversationId = @event.ConversationId
+                });
         }
     }
 }

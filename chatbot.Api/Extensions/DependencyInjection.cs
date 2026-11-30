@@ -45,6 +45,7 @@ using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using ServiceStack;
+using SixLabors.ImageSharp;
 using StackExchange.Redis;
 
 
@@ -56,24 +57,31 @@ namespace chatbot.Api.Extensions
         {
             Services.AddHttpContextAccessor();
             
-            Services.Configure<MailSettings>(Configuration.GetSection("MailSettings"));
-            Services.AddIdentity<ApplicationUser, IdentityRole>()
-                .AddEntityFrameworkStores<ApplicationDbContext>();
-            Services.AddSingleton<IConnectionMultiplexer>(ConnectionMultiplexer.Connect(Configuration.GetConnectionString("Redis"))!);
+            Services.Configure<MailSettings>(Configuration.GetSection("MailSettings")); 
+            var redisConnection = Configuration.GetConnectionString("Redis") ?? throw new InvalidOperationException( "Redis connection string is missing.");
+
+            var redisOptions = ConfigurationOptions.Parse(redisConnection);
+
+            redisOptions.AbortOnConnectFail = false;
+
+            Services.AddSingleton<IConnectionMultiplexer>( _ => ConnectionMultiplexer.Connect(redisOptions));
 
             Services.AddValidatorsFromAssemblyContaining<RegisterDtoValidator>();
             Services.AddProblemDetails();
             Services.AddValidatorsFromAssemblyContaining<SendMessageValidator>();
             Services.AddTransient<IUnitOfWork, UnitOfWork>();
+            Services.AddHttpContextAccessor();
+            Services.AddScoped<ICurrentUser, CurrentUser>();
             Services.AddScoped<IAuthRepository, AuthRepository>();
             Services.AddScoped<IAuthService, AuthService>();
             Services.AddScoped<IJwtService, JwtService>();
             Services.AddScoped<IUserService, UserService>();
             Services.AddScoped<IMailService, MailService>();
-            Services.AddScoped<IChatService, ChatService>();
             Services.AddScoped<IMessageService, MessageService>();
             Services.AddScoped<IMessageReactionService,MessageReactionService>();
-            Services.AddScoped<IMessageEncryptionService, MessageEncryptionService>();  
+            Services.AddScoped<IMessageEncryptionService, MessageEncryptionService>();
+            Services.AddScoped< IMediaProcessingService, MediaProcessingService>();
+            Services.AddScoped<IMediaDtoEnricher, MediaDtoEnricher>();
             Services.AddScoped<IConversationService, ConversationService>();
             Services.AddScoped<IRolePermissionService,RolePermissionService>();
             Services.AddScoped<IConversationAuthorizationService,ConversationAuthorizationService>();
@@ -90,6 +98,7 @@ namespace chatbot.Api.Extensions
             Services.AddScoped<FirebaseNotificationService>();
             Services.AddHttpClient<OneSignalPushNotificationService>();
             Services.AddScoped<IPresenceService, PresenceService>();
+            Services.AddScoped< INotificationPreferenceService,NotificationPreferenceService>();
             Services.AddScoped<IMessageStatusService, MessageStatusService>();
             Services.AddScoped<ITypingService, TypingService>();
             Services.AddScoped<IForwardService, ForwardService>();
@@ -117,7 +126,6 @@ namespace chatbot.Api.Extensions
             Services.AddScoped< IAudioProcessorService,AudioProcessorService>();
             Services.AddScoped<IFileProcessorFactory,FileProcessorFactory>();
             Services.AddScoped< IMessageSearchIndex,SqlMessageSearchIndex>();
-            Services.AddScoped<ICurrentUser, CurrentUser>();
             Services.AddSingleton<IUserIdProvider, ChatUserIdProvider>();
 
             //cleanUp

@@ -5,7 +5,10 @@ using chatbot.Core.Models;
 using chatbot.Ef.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using ServiceStack;
 
 namespace chatbot.Api.Extensions
 {
@@ -13,10 +16,20 @@ namespace chatbot.Api.Extensions
     {
         public static IServiceCollection AddJWTConfiguration(this IServiceCollection Services, IConfiguration Configuration)
         {
-            //seeder
-            Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>()
-                .AddEntityFrameworkStores<ApplicationDbContext>()
-                .AddDefaultTokenProviders();
+
+            Services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+
+                options.Password.RequiredLength = 8;
+                options.Password.RequireDigit = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireNonAlphanumeric = false;
+            })
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddSignInManager()
+            .AddDefaultTokenProviders();
 
             Services.Configure<JwtSettings>(Configuration.GetSection("JWT"));
             Services.AddAuthentication(options =>
@@ -25,7 +38,7 @@ namespace chatbot.Api.Extensions
                 options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
             }).AddJwtBearer(o =>
             {
-                var jwtSettings=Configuration.GetSection("JWT").Get<JwtSettings>()!;
+                var jwtSettings = Configuration.GetSection("JWT").Get<JwtSettings>()!;
 
                 o.RequireHttpsMetadata = false;
                 o.SaveToken = false;
@@ -53,11 +66,9 @@ namespace chatbot.Api.Extensions
                         }
 
                         return Task.CompletedTask;
-
                     }
                 };
             });
-            
 
             return Services;
         }

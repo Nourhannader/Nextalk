@@ -20,7 +20,10 @@ namespace chatbot.Ef.Events.Handlers.Conversations
             NotificationType.MemberAdded,
             "Added to group",
             "You have been added to a group.",
-            @event.ConversationId);
+            new NotificationOptions
+            {
+                ConversationId = @event.ConversationId
+            });
         }
     }
 }

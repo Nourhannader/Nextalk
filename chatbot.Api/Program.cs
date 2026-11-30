@@ -32,6 +32,7 @@ namespace chatbot.Api
 {
     public class Program
     {
+        [Obsolete]
         public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
@@ -64,24 +65,26 @@ namespace chatbot.Api
 
             builder.Services.AddEventHandlers();
             //firebase
-            builder.Services.AddFirebase();
+            builder.Services.AddFirebase(configuration: builder.Configuration);
 
             builder.Services.AddControllers();
             // Swagger Services
 
             builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
+            builder.Services.AddSwaggerGen(options =>
+            {
+                options.CustomSchemaIds(type => type.FullName);
+            });
 
             var app = builder.Build();
 
             using( var scope= app.Services.CreateScope())
             {
                 var services = scope.ServiceProvider;
+                
+                var roleManager = services.GetRequiredService<RoleManager<ApplicationRole>>();
 
-                var roleManager =
-                    services.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
-
-                await IdentitySeeder.SeedRolesAsync(roleManager);
+                await IdentitySeeder.SeedAsync(roleManager);
             }
 
             // Configure the HTTP request pipeline.

@@ -27,7 +27,7 @@ namespace chatbot.Ef.Configurations
             builder.HasOne(x => x.StickerPack)
                 .WithMany(x => x.Stickers)
                 .HasForeignKey(x => x.StickerPackId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }

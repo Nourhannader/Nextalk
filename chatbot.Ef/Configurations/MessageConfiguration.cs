@@ -37,20 +37,23 @@ namespace chatbot.Ef.Configurations
             builder.HasMany(x => x.Reactions)
                 .WithOne(x => x.Message)
                 .HasForeignKey(x => x.MessageId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
 
             builder.HasOne(x => x.Conversation)
                .WithMany(x => x.Messages)
                .HasForeignKey(x => x.ConversationId)
-               .OnDelete(DeleteBehavior.Cascade);
+               .OnDelete(DeleteBehavior.NoAction);
 
             builder.HasMany(x => x.RecipientStatuses)
                 .WithOne(x => x.Message)
-                .HasForeignKey(x => x.MessageId);
+                .HasForeignKey(x => x.MessageId)
+                .OnDelete(DeleteBehavior.NoAction);
+
 
             builder.HasMany(x => x.Deletions)
                 .WithOne(x => x.Message)
-                .HasForeignKey(x => x.MessageId);
+                .HasForeignKey(x => x.MessageId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             builder.HasOne(x => x.OriginalMessage)
               .WithMany(x => x.ForwardMessages)

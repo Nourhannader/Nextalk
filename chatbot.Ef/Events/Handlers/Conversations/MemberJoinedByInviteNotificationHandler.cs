@@ -20,7 +20,7 @@ namespace chatbot.Ef.Events.Handlers.Conversations
 
             await notificationService.SendAsync(
                 @event.InvitedByUserId,
-                NotificationType.MemberJoined,
+                NotificationType.MemberAdded,
                 "Member joined",
                 "A user joined your group using an invite.",
                 new NotificationOptions

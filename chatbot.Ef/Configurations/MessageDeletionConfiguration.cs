@@ -25,7 +25,7 @@ namespace chatbot.Ef.Configurations
             builder.HasOne(x => x.Message)
                 .WithMany(x => x.Deletions)
                 .HasForeignKey(x => x.MessageId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
 
             builder.HasOne(x => x.User)
                 .WithMany()
