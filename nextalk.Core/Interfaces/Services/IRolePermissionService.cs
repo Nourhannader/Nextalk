@@ -1,0 +1,14 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using nextalk.Core.Models;
+
+namespace nextalk.Core.Interfaces.Services
+{
+    public interface IRolePermissionService
+    {
+        Task<bool> HasPermissionAsync(ConversationMember member, string permission);
+    }
+}

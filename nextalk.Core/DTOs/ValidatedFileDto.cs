@@ -1,0 +1,25 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using nextalk.Core.Enums;
+
+namespace nextalk.Core.DTOs
+{
+    public class ValidatedFileDto
+    {
+        public string OriginalFileName { get; set; }
+            = string.Empty;
+
+        public string Extension { get; set; }
+            = string.Empty;
+
+        public string ContentType { get; set; }
+            = string.Empty;
+
+        public MediaType MediaType { get; set; }
+
+        public long FileSize { get; set; }
+    }
+}

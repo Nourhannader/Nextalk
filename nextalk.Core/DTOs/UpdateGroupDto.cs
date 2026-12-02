@@ -1,0 +1,16 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
+
+namespace nextalk.Core.DTOs
+{
+    public class UpdateGroupDto
+    {
+        public string? Title { get; set; }
+
+        public string? Description { get; set; }
+    }
+}

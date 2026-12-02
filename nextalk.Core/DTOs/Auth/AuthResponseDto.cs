@@ -1,0 +1,22 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Text.Json.Serialization;
+using System.Threading.Tasks;
+
+namespace nextalk.Core.DTOs.Auth
+{
+    public class AuthResponseDto
+    {
+        public string AccessToken { get; set; }
+            = string.Empty;
+
+        public string RefreshToken { get; set; }
+            = string.Empty;
+        public DateTime AccessTokenExpiresAt { get; set; }
+
+        public DateTime RefreshTokenExpiresAt { get; set; }
+        public Guid DeviceSessionId { get; set; }
+    }
+}
